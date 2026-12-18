@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}AI Disease Risk Engine - Antigravity EHR{% endblock %}
+{% block header_title %}Machine Learning Disease Risk Assessment Engine{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card custom-table-card bg-white p-4 mb-4">
+            <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-4">
+                <div class="bg-info bg-gradient text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 56px; height: 56px;">
+                    <i class="fa-solid fa-brain fs-3"></i>
+                </div>
+                <div>
+                    <h4 class="fw-bold text-dark mb-0">Diabetes Risk Predictor (RandomForest Classifier)</h4>
+                    <p class="text-muted small mb-0">Analyzes 8 physiological indicators to forecast diabetes probability & risk level</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('ai.predict') }}">
+                {{ form.csrf_token }}
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold text-primary">Select Target Patient <span class="text-danger">*</span></label>
+                    {{ form.patient_id(class="form-select form-select-lg shadow-sm") }}
+                </div>
+
+                <div class="card bg-light border-0 p-4 rounded-4 mb-4">
+                    <h6 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-sliders text-info me-2"></i> Patient Physiological Parameters</h6>
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Glucose Level (mg/dL)</label>
+                            {{ form.glucose(class="form-control", placeholder="120") }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Blood Pressure (mm Hg)</label>
+                            {{ form.blood_pressure(class="form-control", placeholder="70") }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">BMI (kg/m²)</label>
+                            {{ form.bmi(class="form-control", placeholder="25.0") }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Age (Years)</label>
+                            {{ form.age(class="form-control", placeholder="45") }}
+                        </div>
+
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Pregnancies (Count)</label>
+                            {{ form.pregnancies(class="form-control", placeholder="0") }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Skin Thickness (mm)</label>
+                            {{ form.skin_thickness(class="form-control", placeholder="20") }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Insulin Level (mu U/ml)</label>
+                            {{ form.insulin(class="form-control", placeholder="80") }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Diabetes Pedigree (0-2.5)</label>
+                            {{ form.diabetes_pedigree(class="form-control", placeholder="0.47") }}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    {{ form.submit(class="btn btn-primary btn-lg shadow-sm fw-bold") }}
+                </div>
+            </form>
+        </div>
+
+        {% if result %}
+        <!-- AI Prediction Result Card -->
+        <div class="card border-0 shadow-lg rounded-4 p-4 mb-4 {% if result.data.risk_level == 'High' %}bg-danger bg-opacity-10 border-danger{% elif result.data.risk_level == 'Medium' %}bg-warning bg-opacity-10 border-warning{% else %}bg-success bg-opacity-10 border-success{% endif %}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0">
+                    <i class="fa-solid fa-square-poll-vertical me-2"></i> AI Assessment Result: {{ result.data.result }}
+                </h4>
+                {% if result.data.risk_level == 'High' %}
+                    <span class="badge badge-risk-high fs-6 px-3 py-2">HIGH RISK</span>
+                {% elif result.data.risk_level == 'Medium' %}
+                    <span class="badge badge-risk-medium fs-6 px-3 py-2">MEDIUM RISK</span>
+                {% else %}
+                    <span class="badge badge-risk-low fs-6 px-3 py-2">LOW RISK</span>
+                {% endif %}
+            </div>
+
+            <div class="row align-items-center mb-3">
+                <div class="col-md-6">
+                    <p class="mb-1 text-muted">Target Patient:</p>
+                    <h5 class="fw-bold text-dark">{{ result.patient.name }} ({{ result.patient.patient_code }})</h5>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-1 text-muted">Prediction Model Confidence:</p>
+                    <h3 class="fw-bold text-primary mb-0">{{ result.data.probability }}%</h3>
+                </div>
+            </div>
+
+            <div class="p-3 bg-white rounded-3 shadow-sm border mb-3">
+                <h6 class="fw-bold text-info"><i class="fa-solid fa-user-md me-2"></i> Recommended Clinical Protocol:</h6>
+                <p class="mb-0 text-dark">{{ result.data.recommendation }}</p>
+            </div>
+
+            <div class="text-end">
+                <a href="{{ url_for('patient.show', patient_id=result.patient.id) }}" class="btn btn-outline-dark fw-semibold"><i class="fa-solid fa-user-check me-1"></i> Go to Patient Profile</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

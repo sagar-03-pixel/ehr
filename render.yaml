@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: aetheria-ehr
+    env: python
+    buildCommand: pip install -r requirements.txt && npm ci && npm run build
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120 "app:create_app('production')"
+    healthCheckPath: /api/health
+    envVars:
+      - key: FLASK_CONFIG
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "true"

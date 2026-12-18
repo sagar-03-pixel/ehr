@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics & Insights - Antigravity EHR{% endblock %}
+{% block header_title %}Clinical Analytics & Disease Prevalence Dashboard{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card card-stats bg-white p-3 border-start border-primary border-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted fw-semibold mb-1">Total Patients</h6>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_patients }}</h3>
+                </div>
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stats bg-white p-3 border-start border-info border-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted fw-semibold mb-1">Total Encounters</h6>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_records }}</h3>
+                </div>
+                <div class="stat-icon bg-info bg-opacity-10 text-info">
+                    <i class="fa-solid fa-file-medical"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stats bg-white p-3 border-start border-secondary border-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted fw-semibold mb-1">AI Runs Logged</h6>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_predictions }}</h3>
+                </div>
+                <div class="stat-icon bg-secondary bg-opacity-10 text-secondary">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stats bg-white p-3 border-start border-danger border-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted fw-semibold mb-1">High Risk Patients</h6>
+                    <h3 class="fw-bold text-dark mb-0">{{ high_risk_count }}</h3>
+                </div>
+                <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Chart 1: Disease Risk Distribution -->
+    <div class="col-lg-6">
+        <div class="card custom-table-card bg-white p-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-column text-danger me-2"></i> Disease Risk Level Breakdown</h5>
+            <div style="height: 280px; position: relative;">
+                <canvas id="riskChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 2: Gender Distribution -->
+    <div class="col-lg-6">
+        <div class="card custom-table-card bg-white p-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-pie text-primary me-2"></i> Patient Gender Distribution</h5>
+            <div style="height: 280px; position: relative;" class="d-flex justify-content-center">
+                <canvas id="genderChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Chart 3: Age Distribution -->
+    <div class="col-lg-6">
+        <div class="card custom-table-card bg-white p-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-chart-bar text-warning me-2"></i> Patient Age Group Demographics</h5>
+            <div style="height: 280px; position: relative;">
+                <canvas id="ageChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart 4: Doctor Performance / Workload -->
+    <div class="col-lg-6">
+        <div class="card custom-table-card bg-white p-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-user-doctor text-success me-2"></i> Doctor Workload & Activity</h5>
+            <div style="height: 280px; position: relative;">
+                <canvas id="doctorChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // 1. Fetch Risk Distribution Data
+    fetch('/analytics/api/risk-distribution')
+        .then(res => res.json())
+        .then(data => {
+            new Chart(document.getElementById('riskChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Patients Count',
+                        data: data.data,
+                        backgroundColor: ['#22c55e', '#eab308', '#ef4444'],
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        });
+
+    // 2. Fetch Gender Distribution Data
+    fetch('/analytics/api/gender-distribution')
+        .then(res => res.json())
+        .then(data => {
+            new Chart(document.getElementById('genderChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        data: data.data,
+                        backgroundColor: ['#3b82f6', '#ec4899', '#94a3b8']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        });
+
+    // 3. Fetch Age Distribution Data
+    fetch('/analytics/api/age-distribution')
+        .then(res => res.json())
+        .then(data => {
+            new Chart(document.getElementById('ageChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [{
+                        label: 'Patients',
+                        data: data.data,
+                        backgroundColor: '#f59e0b',
+                        borderRadius: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        });
+
+    // 4. Fetch Doctor Workload Data
+    fetch('/analytics/api/doctor-stats')
+        .then(res => res.json())
+        .then(data => {
+            new Chart(document.getElementById('doctorChart'), {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Assigned Patients',
+                            data: data.patients,
+                            backgroundColor: '#0f4c81',
+                            borderRadius: 6
+                        },
+                        {
+                            label: 'AI Predictions',
+                            data: data.predictions,
+                            backgroundColor: '#06b6d4',
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        });
+});
+</script>
+{% endblock %}

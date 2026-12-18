@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}All Patients (Admin View) - Antigravity EHR{% endblock %}
+{% block header_title %}System-wide Patient Records (Read Only View){% endblock %}
+
+{% block content %}
+<div class="card custom-table-card bg-white p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-bold text-dark mb-1">System Patient Directory</h4>
+            <p class="text-muted small mb-0">Overview of all registered hospital patients</p>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Patient Code</th>
+                    <th>Full Name</th>
+                    <th>Age / Gender</th>
+                    <th>Contact Phone</th>
+                    <th>Blood Group</th>
+                    <th>Assigned Doctor</th>
+                    <th>Registered</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pat in pagination.items %}
+                <tr>
+                    <td><span class="badge bg-secondary">{{ pat.patient_code }}</span></td>
+                    <td class="fw-semibold">{{ pat.name }}</td>
+                    <td>{{ pat.age }} yrs / {{ pat.gender }}</td>
+                    <td>{{ pat.phone }}</td>
+                    <td><span class="badge bg-light text-danger border">{{ pat.blood_group or 'N/A' }}</span></td>
+                    <td>{{ pat.assigned_doctor.name if pat.assigned_doctor else 'Unassigned' }}</td>
+                    <td class="text-muted small">{{ pat.created_at.strftime('%Y-%m-%d') }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if pagination.has_prev %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('admin.patients', page=pagination.prev_num) }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ pagination.page }} of {{ pagination.pages }}</span></li>
+            {% if pagination.has_next %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('admin.patients', page=pagination.next_num) }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endblock %}

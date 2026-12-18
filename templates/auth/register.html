@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Registration - Antigravity EHR{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-6 col-lg-5">
+        <div class="card border-0 shadow-lg rounded-4 p-4">
+            <div class="text-center mb-4">
+                <div class="bg-info bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow" style="width: 64px; height: 64px;">
+                    <i class="fa-solid fa-user-doctor fs-2"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-1">Doctor Registration</h3>
+                <p class="text-muted small">Create your clinical practitioner account</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.register') }}">
+                {{ form.csrf_token }}
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary">Full Name</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="fa-solid fa-user text-muted"></i></span>
+                        {{ form.name(class="form-control", placeholder="Dr. Jane Doe") }}
+                    </div>
+                    {% if form.name.errors %}
+                        <div class="text-danger small mt-1">{{ form.name.errors[0] }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="fa-solid fa-envelope text-muted"></i></span>
+                        {{ form.email(class="form-control", placeholder="doctor@hospital.com") }}
+                    </div>
+                    {% if form.email.errors %}
+                        <div class="text-danger small mt-1">{{ form.email.errors[0] }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-muted"></i></span>
+                        {{ form.password(class="form-control", placeholder="••••••••") }}
+                    </div>
+                    {% if form.password.errors %}
+                        <div class="text-danger small mt-1">{{ form.password.errors[0] }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold text-secondary">Confirm Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="fa-solid fa-shield-halved text-muted"></i></span>
+                        {{ form.confirm_password(class="form-control", placeholder="••••••••") }}
+                    </div>
+                    {% if form.confirm_password.errors %}
+                        <div class="text-danger small mt-1">{{ form.confirm_password.errors[0] }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-grid gap-2">
+                    {{ form.submit(class="btn btn-primary py-2 shadow-sm") }}
+                </div>
+            </form>
+
+            <div class="mt-4 text-center border-top pt-3">
+                <p class="text-muted small mb-0">Already registered? <a href="{{ url_for('auth.login') }}" class="fw-semibold text-primary text-decoration-none">Log in here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

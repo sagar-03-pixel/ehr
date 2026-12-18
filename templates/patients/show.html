@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Profile - {{ patient.name }}{% endblock %}
+{% block header_title %}Patient Comprehensive Health Profile{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <!-- Patient Info Card -->
+    <div class="col-lg-4">
+        <div class="card custom-table-card bg-white p-4">
+            <div class="text-center mb-4">
+                <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-inline-flex align-items-center justify-content-center mb-2" style="width: 80px; height: 80px;">
+                    <i class="fa-solid fa-user-injured fs-1"></i>
+                </div>
+                <h4 class="fw-bold mb-1">{{ patient.name }}</h4>
+                <span class="badge bg-primary px-3 py-1 rounded-pill">{{ patient.patient_code }}</span>
+            </div>
+
+            <hr>
+
+            <div class="vstack gap-3">
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted"><i class="fa-solid fa-calendar me-2"></i> Age / Gender:</span>
+                    <span class="fw-semibold">{{ patient.age }} yrs / {{ patient.gender }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted"><i class="fa-solid fa-droplet text-danger me-2"></i> Blood Group:</span>
+                    <span class="fw-bold text-danger">{{ patient.blood_group or 'Not Recorded' }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted"><i class="fa-solid fa-ruler-vertical me-2"></i> Height:</span>
+                    <span class="fw-semibold">{{ patient.height or '-' }} cm</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted"><i class="fa-solid fa-weight-scale me-2"></i> Weight:</span>
+                    <span class="fw-semibold">{{ patient.weight or '-' }} kg</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted"><i class="fa-solid fa-calculator me-2"></i> BMI:</span>
+                    <span class="fw-bold text-primary">{{ patient.bmi or 'N/A' }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted"><i class="fa-solid fa-phone me-2"></i> Phone:</span>
+                    <span class="fw-semibold">{{ patient.phone }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted"><i class="fa-solid fa-envelope me-2"></i> Email:</span>
+                    <span class="fw-semibold">{{ patient.email or 'N/A' }}</span>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <span class="text-muted"><i class="fa-solid fa-user-doctor me-2"></i> Doctor:</span>
+                    <span class="fw-semibold">{{ patient.assigned_doctor.name if patient.assigned_doctor else 'Unassigned' }}</span>
+                </div>
+            </div>
+
+            <div class="mt-4 d-grid gap-2">
+                <a href="{{ url_for('record.create', patient_id=patient.id) }}" class="btn btn-success fw-semibold"><i class="fa-solid fa-notes-medical me-1"></i> Add Medical Visit Record</a>
+                <a href="{{ url_for('ai.predict', patient_id=patient.id) }}" class="btn btn-info text-white fw-semibold"><i class="fa-solid fa-brain me-1"></i> Run AI Disease Prediction</a>
+                <a href="{{ url_for('patient.edit', patient_id=patient.id) }}" class="btn btn-outline-secondary"><i class="fa-solid fa-pen-to-square me-1"></i> Edit Profile</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Timeline Tabs (Medical Records & Predictions) -->
+    <div class="col-lg-8">
+        <div class="card custom-table-card bg-white p-4">
+            <ul class="nav nav-tabs nav-fill mb-4" id="patientTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active fw-bold" id="records-tab" data-bs-toggle="tab" data-bs-target="#records" type="button" role="tab">
+                        <i class="fa-solid fa-file-medical me-2"></i> Medical History ({{ patient.medical_records|length }})
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link fw-bold" id="ai-tab" data-bs-toggle="tab" data-bs-target="#ai" type="button" role="tab">
+                        <i class="fa-solid fa-brain me-2"></i> AI Disease Predictions ({{ patient.predictions|length }})
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="patientTabContent">
+                <!-- Medical Records Tab -->
+                <div class="tab-pane fade show active" id="records" role="tabpanel">
+                    {% for rec in patient.medical_records %}
+                    <div class="card mb-3 border border-light-subtle shadow-sm rounded-3">
+                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-primary"><i class="fa-solid fa-calendar-check me-2"></i> Visit Date: {{ rec.visit_date }}</span>
+                            <span class="small text-muted">Attending Doctor: {{ rec.doctor.name }}</span>
+                        </div>
+                        <div class="card-body">
+                            <h6 class="fw-bold text-dark"><i class="fa-solid fa-stethoscope text-info me-2"></i> Diagnosis: {{ rec.diagnosis }}</h6>
+                            <p class="mb-2"><strong>Symptoms:</strong> {{ rec.symptoms }}</p>
+
+                            <!-- Vitals Badge Bar -->
+                            <div class="d-flex flex-wrap gap-2 my-3">
+                                {% if rec.blood_pressure %}<span class="badge bg-light text-dark border"><i class="fa-solid fa-heart-pulse text-danger me-1"></i> BP: {{ rec.blood_pressure }}</span>{% endif %}
+                                {% if rec.sugar_level %}<span class="badge bg-light text-dark border"><i class="fa-solid fa-vial text-warning me-1"></i> Sugar: {{ rec.sugar_level }} mg/dL</span>{% endif %}
+                                {% if rec.temperature %}<span class="badge bg-light text-dark border"><i class="fa-solid fa-temperature-three-quarters text-danger me-1"></i> Temp: {{ rec.temperature }}°F</span>{% endif %}
+                                {% if rec.heart_rate %}<span class="badge bg-light text-dark border"><i class="fa-solid fa-wave-square text-success me-1"></i> HR: {{ rec.heart_rate }} bpm</span>{% endif %}
+                            </div>
+
+                            {% if rec.medicines %}
+                                <div class="p-2 bg-light rounded border mb-2">
+                                    <small class="fw-bold text-secondary d-block">Prescribed Medications:</small>
+                                    <small>{{ rec.medicines }}</small>
+                                </div>
+                            {% endif %}
+
+                            {% if rec.treatment_plan %}
+                                <div class="small text-muted mt-2">
+                                    <strong>Treatment & Follow-up:</strong> {{ rec.treatment_plan }}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-folder-open fs-1 mb-2 text-secondary"></i>
+                        <p>No medical visit records logged yet for this patient.</p>
+                        <a href="{{ url_for('record.create', patient_id=patient.id) }}" class="btn btn-sm btn-success">Add First Record</a>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- AI Predictions Tab -->
+                <div class="tab-pane fade" id="ai" role="tabpanel">
+                    {% for pred in patient.predictions %}
+                    <div class="card mb-3 border border-light-subtle shadow-sm rounded-3">
+                        <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <span class="fw-bold"><i class="fa-solid fa-clock me-2"></i> {{ pred.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                            <div>
+                                {% if pred.risk_level == 'High' %}
+                                    <span class="badge badge-risk-high">High Risk</span>
+                                {% elif pred.risk_level == 'Medium' %}
+                                    <span class="badge badge-risk-medium">Medium Risk</span>
+                                {% else %}
+                                    <span class="badge badge-risk-low">Low Risk</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-bold mb-0">Result: {{ pred.prediction_result }}</h6>
+                                <span class="fw-bold fs-5 text-primary">{{ pred.probability }}% Confidence</span>
+                            </div>
+
+                            <p class="small text-muted mb-2">Logged by {{ pred.doctor.name }}</p>
+
+                            {% if pred.recommendation %}
+                                <div class="p-3 bg-light rounded border border-info border-opacity-25">
+                                    <small class="fw-bold text-info d-block"><i class="fa-solid fa-user-nurse me-1"></i> AI Clinical Recommendation:</small>
+                                    <small>{{ pred.recommendation }}</small>
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-brain fs-1 mb-2 text-secondary"></i>
+                        <p>No AI disease risk predictions performed for this patient yet.</p>
+                        <a href="{{ url_for('ai.predict', patient_id=patient.id) }}" class="btn btn-sm btn-info text-white">Run AI Risk Prediction</a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

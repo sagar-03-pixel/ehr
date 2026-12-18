@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings - Antigravity EHR{% endblock %}
+{% block header_title %}System Maintenance & Database Controls{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card custom-table-card bg-white p-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-database text-primary me-2"></i> Database Backup & Export</h5>
+            <p class="text-muted small">Download a complete snapshot of the active SQLite database for disaster recovery and archiving.</p>
+            
+            <div class="mt-4">
+                <a href="{{ url_for('admin.backup_database') }}" class="btn btn-primary fw-semibold">
+                    <i class="fa-solid fa-download me-2"></i> Download Database Backup (.db)
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card custom-table-card bg-white p-4">
+            <h5 class="fw-bold text-dark mb-3"><i class="fa-solid fa-sliders text-info me-2"></i> Application Configuration</h5>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>Database Driver</span>
+                    <span class="badge bg-light text-dark border">SQLite 3 (ORM Abstracted)</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>AI Model Engine</span>
+                    <span class="badge bg-light text-dark border">Scikit-Learn (RandomForest)</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>CSRF Protection</span>
+                    <span class="badge bg-success">Enabled (Flask-WTF)</span>
+                </li>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>Session Security</span>
+                    <span class="badge bg-success">Werkzeug Password Hashing</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

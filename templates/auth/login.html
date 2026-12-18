@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Log In - Antigravity EHR{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="col-md-5 col-lg-4">
+        <div class="card border-0 shadow-lg rounded-4 p-4">
+            <div class="text-center mb-4">
+                <div class="bg-primary bg-gradient text-white rounded-circle d-inline-flex align-items-center justify-content-center mb-3 shadow" style="width: 64px; height: 64px;">
+                    <i class="fa-solid fa-heart-pulse fs-2"></i>
+                </div>
+                <h3 class="fw-bold text-dark mb-1">EHR Portal Login</h3>
+                <p class="text-muted small">Access your clinical dashboard and AI tools</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.login') }}">
+                {{ form.csrf_token }}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold text-secondary">Email Address</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="fa-solid fa-envelope text-muted"></i></span>
+                        {{ form.email(class="form-control", placeholder="name@hospital.com") }}
+                    </div>
+                    {% if form.email.errors %}
+                        <div class="text-danger small mt-1">{{ form.email.errors[0] }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-semibold text-secondary">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light"><i class="fa-solid fa-lock text-muted"></i></span>
+                        {{ form.password(class="form-control", placeholder="••••••••") }}
+                    </div>
+                    {% if form.password.errors %}
+                        <div class="text-danger small mt-1">{{ form.password.errors[0] }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="d-grid gap-2">
+                    {{ form.submit(class="btn btn-primary py-2 shadow-sm") }}
+                </div>
+            </form>
+
+            <div class="mt-4 text-center border-top pt-3">
+                <p class="text-muted small mb-0">Are you a medical doctor? <a href="{{ url_for('auth.register') }}" class="fw-semibold text-primary text-decoration-none">Register here</a></p>
+            </div>
+
+            <div class="mt-3 p-3 bg-light rounded-3 border">
+                <p class="small text-muted mb-1 fw-bold"><i class="fa-solid fa-key me-1"></i> Seed Credentials:</p>
+                <div class="small text-secondary">
+                    <div><strong>Admin:</strong> admin@ehr.com / Admin@123</div>
+                    <div><strong>Doctor:</strong> dr.smith@ehr.com / Doctor@123</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

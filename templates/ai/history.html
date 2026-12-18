@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}AI Prediction History - Antigravity EHR{% endblock %}
+{% block header_title %}AI Prediction Audit Log & History{% endblock %}
+
+{% block content %}
+<div class="card custom-table-card bg-white p-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h4 class="fw-bold text-dark mb-1"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i> Prediction History</h4>
+            <p class="text-muted small mb-0">Audit history of all AI disease risk evaluations</p>
+        </div>
+        <div class="btn-group" role="group">
+            <a href="{{ url_for('ai.history') }}" class="btn btn-outline-secondary btn-sm {{ 'active' if not risk_filter }}">All Risks</a>
+            <a href="{{ url_for('ai.history', risk='High') }}" class="btn btn-outline-danger btn-sm {{ 'active' if risk_filter == 'High' }}">High Risk</a>
+            <a href="{{ url_for('ai.history', risk='Medium') }}" class="btn btn-outline-warning btn-sm {{ 'active' if risk_filter == 'Medium' }}">Medium Risk</a>
+            <a href="{{ url_for('ai.history', risk='Low') }}" class="btn btn-outline-success btn-sm {{ 'active' if risk_filter == 'Low' }}">Low Risk</a>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Patient Name</th>
+                    <th>Result</th>
+                    <th>Risk Level</th>
+                    <th>Probability %</th>
+                    <th>Assessing Doctor</th>
+                    <th>Date & Time</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in pagination.items %}
+                <tr>
+                    <td>#{{ pred.id }}</td>
+                    <td class="fw-semibold">
+                        <a href="{{ url_for('patient.show', patient_id=pred.patient.id) }}" class="text-decoration-none text-dark">
+                            {{ pred.patient.name }} ({{ pred.patient.patient_code }})
+                        </a>
+                    </td>
+                    <td>{{ pred.prediction_result }}</td>
+                    <td>
+                        {% if pred.risk_level == 'High' %}
+                            <span class="badge badge-risk-high">High</span>
+                        {% elif pred.risk_level == 'Medium' %}
+                            <span class="badge badge-risk-medium">Medium</span>
+                        {% else %}
+                            <span class="badge badge-risk-low">Low</span>
+                        {% endif %}
+                    </td>
+                    <td class="fw-bold text-primary">{{ pred.probability }}%</td>
+                    <td>{{ pred.doctor.name }}</td>
+                    <td class="text-muted small">{{ pred.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#predModal{{ pred.id }}">
+                            <i class="fa-solid fa-eye"></i> Inputs & Notes
+                        </button>
+
+                        <!-- Input Details Modal -->
+                        <div class="modal fade" id="predModal{{ pred.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-header-title fw-bold">Prediction #{{ pred.id }} - {{ pred.patient.name }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <h6>Input Parameters:</h6>
+                                        <ul class="list-group list-group-flush small mb-3">
+                                            {% for k, v in pred.get_input_dict.items() %}
+                                                <li class="list-group-item d-flex justify-content-between">
+                                                    <span class="text-capitalize">{{ k.replace('_', ' ') }}</span>
+                                                    <span class="fw-bold">{{ v }}</span>
+                                                </li>
+                                            {% endfor %}
+                                        </ul>
+                                        <h6>Clinical Recommendation:</h6>
+                                        <p class="small text-muted p-2 bg-light rounded border">{{ pred.recommendation }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="8" class="text-center py-4 text-muted">No prediction history found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <nav class="mt-4">
+        <ul class="pagination justify-content-center">
+            {% if pagination.has_prev %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('ai.history', page=pagination.prev_num, risk=risk_filter) }}">Previous</a></li>
+            {% endif %}
+            <li class="page-item disabled"><span class="page-link">Page {{ pagination.page }} of {{ pagination.pages }}</span></li>
+            {% if pagination.has_next %}
+                <li class="page-item"><a class="page-link" href="{{ url_for('ai.history', page=pagination.next_num, risk=risk_filter) }}">Next</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+</div>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Doctor Portal - Antigravity EHR{% endblock %}
+{% block header_title %}Clinical Practitioner Workspace{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card card-stats bg-white p-3 border-start border-primary border-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted fw-semibold mb-1">My Patients</h6>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_patients }}</h3>
+                </div>
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card card-stats bg-white p-3 border-start border-info border-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted fw-semibold mb-1">Clinical Visits</h6>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_records }}</h3>
+                </div>
+                <div class="stat-icon bg-info bg-opacity-10 text-info">
+                    <i class="fa-solid fa-notes-medical"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card card-stats bg-white p-3 border-start border-secondary border-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted fw-semibold mb-1">AI Runs Logged</h6>
+                    <h3 class="fw-bold text-dark mb-0">{{ total_predictions }}</h3>
+                </div>
+                <div class="stat-icon bg-secondary bg-opacity-10 text-secondary">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card card-stats bg-white p-3 border-start border-danger border-4">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="text-muted fw-semibold mb-1">High Risk Cases</h6>
+                    <h3 class="fw-bold text-dark mb-0">{{ high_risk_count }}</h3>
+                </div>
+                <div class="stat-icon bg-danger bg-opacity-10 text-danger">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Quick Actions Banner -->
+    <div class="col-12">
+        <div class="card bg-primary bg-gradient text-white p-4 border-0 rounded-4 shadow">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div>
+                    <h4 class="fw-bold mb-1"><i class="fa-solid fa-wand-magic-sparkles me-2"></i> Clinical Quick Tools</h4>
+                    <p class="mb-0 text-white-50">Register patients, record clinical vitals, or evaluate disease risk using AI</p>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('patient.create') }}" class="btn btn-light fw-semibold text-primary"><i class="fa-solid fa-user-plus me-1"></i> Register Patient</a>
+                    <a href="{{ url_for('ai.predict') }}" class="btn btn-info text-white fw-semibold"><i class="fa-solid fa-brain me-1"></i> Run AI Prediction</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card custom-table-card bg-white p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-user-injured text-primary me-2"></i> Recent Patients</h5>
+                <a href="{{ url_for('patient.index') }}" class="btn btn-sm btn-outline-primary fw-semibold">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Age/Gender</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pat in patients %}
+                        <tr>
+                            <td><span class="badge bg-light text-dark border">{{ pat.patient_code }}</span></td>
+                            <td class="fw-semibold">{{ pat.name }}</td>
+                            <td class="text-muted small">{{ pat.age }} yrs / {{ pat.gender }}</td>
+                            <td>
+                                <a href="{{ url_for('patient.show', patient_id=pat.id) }}" class="btn btn-sm btn-outline-primary">Profile</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted">No active patients.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card custom-table-card bg-white p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-microchip text-danger me-2"></i> Recent AI Risk Reports</h5>
+                <a href="{{ url_for('ai.history') }}" class="btn btn-sm btn-outline-danger fw-semibold">View History</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Patient</th>
+                            <th>Result</th>
+                            <th>Risk Level</th>
+                            <th>Probability</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pred in recent_predictions %}
+                        <tr>
+                            <td class="fw-semibold">{{ pred.patient.name }}</td>
+                            <td>{{ pred.prediction_result }}</td>
+                            <td>
+                                {% if pred.risk_level == 'High' %}
+                                    <span class="badge badge-risk-high">High</span>
+                                {% elif pred.risk_level == 'Medium' %}
+                                    <span class="badge badge-risk-medium">Medium</span>
+                                {% else %}
+                                    <span class="badge badge-risk-low">Low</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-bold">{{ pred.probability }}%</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted">No prediction history.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
